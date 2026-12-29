@@ -19,7 +19,7 @@ fn main() {
 
     // ------------------------------------------------------------ //
     // ** 섀도잉 ** //
-    let z = 5;
+    let z: i64 = 5;
     println!("The value of z is: {z}"); // 5
 
     // 섀도잉 : let으로 새롭게 변수를 할당
@@ -36,4 +36,59 @@ fn main() {
     // 섀도잉 : 새롭게 변수 할당하기에 다른 type도 지정 가능
     let z = "six";
     println!("The value of z is: {z}"); // six
+
+    // ------------------------------------------------------------ //
+    // ** 데이터 타입 ** //
+    // 러스트는 정적 타입 언어로, 변수 타입이 컴파일 시점에 정해져 있어야함
+    // 가능한 경우 컴파일러가 타입 추론을 해주지만, 명시적으로 지정이 필요한 경우 에러 발생
+    
+    // 1. 스칼라 타입 (Scalar Types)
+    // 1-1. 정수 타입 (Integer Types) 8~128 비트
+    const SIGNED_INT:i8 = -10; // 부호 있음 8비트 정수
+    const UNSIGNED_INT:u32 = 150; // 부호 없음 32비트 (※ 정수 기본타입은 32비트)
+    const ARCH_SIGNED_INT:isize = -20; // 프로그램 동작 환경(32/64비트)에 따라 크기 결정
+    const ARCH_UNSIGNED_INT:usize = 20; // 프로그램 동작 환경(32/64비트)에 따라 크기 결정
+    println!("The value of SIGNED_INT is: {SIGNED_INT}, the value of UNSIGNED_INT is: {UNSIGNED_INT}, the value of ARCH_SIGNED_INT is: {ARCH_SIGNED_INT}, the value of ARCH_UNSIGNED_INT is: {ARCH_UNSIGNED_INT}");
+
+    // 1-2. 부동소수점 타입
+    const FLOAT:f32 = 3.14; // 32비트 부동소수점
+    const DOUBLE:f64 = 3.14159265358979323846; // 64비트 부동소수점
+    let area_a = (UNSIGNED_INT * UNSIGNED_INT) as f32 * FLOAT;
+    let area_b = (UNSIGNED_INT * UNSIGNED_INT) as f64 * DOUBLE;
+    println!("Circle area: {area_a} = {UNSIGNED_INT} * {UNSIGNED_INT} * {FLOAT}\nCircle area: {area_b} = {UNSIGNED_INT} * {UNSIGNED_INT} * {DOUBLE}");
+    
+    // 1-3. 불리언 타입
+    let t = true; // 타입 추론
+    let f:bool = false;
+    println!("The value of t is: {t}, the value of f is: {f}");
+
+    // 1-4. 문자 타입
+    let c:char = 'Z';
+    let str: &str = "Hello, world!";
+    println!("The value of c is: {c}, the value of str is: {str}");
+    // ------------------------------------------------------------ //
+    // 2. 복합 타입 (Compound Types)
+    // 2-1. 튜플 타입
+    let ip_address: (&str, u8) = ("127.0.0.1", 32); // 튜플 타입
+    let (ip, subnet) = ip_address;
+    let ip_addr= ip_address.0;
+    let subnet_mask = ip_address.1;
+    println!("{}/{}", ip_address.0, ip_address.1); // 127.0.0.1/32
+    println!("{ip_addr}/{subnet_mask}");
+    // println!("{ip_address.0}/{ip_address.1}"); //  Error: {} 안에는 변수 이름만 가능 (.0 접근 불가)
+    println!("{ip}/{subnet}");
+
+    // 2-2. 배열 타입
+    let months:[&str; 12]  = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    let numbers:[i32; 5] = [1, 2, 3, 4, 5];
+    let fives = [3; 5];
+
+    let my_birth_month: &str = months[7];
+    let my_wife_birth_month: &str = months[10];
+    // const my_wife_birth_month: &str = months[10]; // Error: month배열이 let이기에 const로 선언 불가
+    println!("My birth month is: {my_birth_month}, my wife's birth month is: {my_wife_birth_month}");
+    println!("{}",numbers[3]);
+    println!("{}",fives[4]);
+
+    // println!("{}",months[12]); // Error: 배열 인덱스 초과
 }
