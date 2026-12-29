@@ -91,4 +91,45 @@ fn main() {
     println!("{}",fives[4]);
 
     // println!("{}",months[12]); // Error: 배열 인덱스 초과
+
+    // ------------------------------------------------------------ //
+    // ** 함수 ** //
+    // 함수는 main 위에 있어도 아래 있어도 상관없음
+    print_one();
+
+    // Rust는 표현식 기반의 언어 (let이나 함수 정의 정도만 구문)
+    // 표현식은 값이 나오는 코드, 구문은 일만 하고 값은 나오지 않는 코드
+    // 구분법: let x = 뒤에 넣을 수 있으면 표현식
+    // 표현식 끝에 세미콜론을 붙이면 값을 버리고 구문이 됨
+    let some_number:i32 = 77; // 구문
+    println!("The value of some_number + 1 is: {}", some_number + 1); // some_number + 1는 표현식
+    println!("The value of plus(1, 2) is: {}", plus(1, 2)); // plus(1,2)는 표현식
+    // let x = (let y = 6); // x에 넣을수 있는 값이 없어서 에러 다른 언어처럼 x = y = 6 과 같이 쓸수 없음
+
+    // 중괄호 블록도 표현식. 세미콜론 없는 마지막 줄이 블록의 값이 됨
+    let block_value = {
+        let a = 3;
+        a + 1
+    };
+    println!("The value of block_value is: {block_value}");
+
+    // if도 표현식이라서 결과를 바로 변수에 넣을 수 있음
+    let score = 91;
+    let grade = if score >= 90 { "A" } else { "B" };
+    println!("The grade is: {grade}");
+    // 반면 TypeScript의 if는 구문이라 값이 없어서, 변수를 먼저 만들어두고 채워야 함
+    // (한 줄로 쓰려면 if 대신 삼항 연산자를 써야 함)
+    // let grade: string;
+    // if (score >= 90) { grade = "A"; } else { grade = "B"; }
+
+}
+
+fn print_one() {
+    println!("1");
+}
+
+fn plus(x: i32, y: i32) -> i32 {
+    // 세미콜론이 없으면 표현식이 됨. 이 함수는 x + y를 return함
+    // 세미콜론을 붙이면 (x + y;) 구문이 되어 값을 버리게됨. i32 return값이 없어서 에러가 됨
+    x + y
 }
