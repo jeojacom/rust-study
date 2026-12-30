@@ -113,14 +113,106 @@ fn main() {
     };
     println!("The value of block_value is: {block_value}");
 
+    // ------------------------------------------------------------ //
+    // ** 제어 표현식 ** //
     // if도 표현식이라서 결과를 바로 변수에 넣을 수 있음
     let score = 91;
-    let grade = if score >= 90 { "A" } else { "B" };
+    let grade = if score >= 90 { "A" } else { "B" }; // A
     println!("The grade is: {grade}");
     // 반면 TypeScript의 if는 구문이라 값이 없어서, 변수를 먼저 만들어두고 채워야 함
     // (한 줄로 쓰려면 if 대신 삼항 연산자를 써야 함)
     // let grade: string;
     // if (score >= 90) { grade = "A"; } else { grade = "B"; }
+
+    // 조건식은 반드시 bool이어야 함. TS처럼 아래와 같이 쓸수 없음
+    // if score { // Error: score는 i32이라 bool이 아니라서 에러
+    //     println!("Score is greater than 0");
+    // }
+
+    // 타입 호환이 안되는 경우 에러
+    // let high_grade = if score >= 95 { 1000 } else { "one thousand" }; // Error: 타입 호환이 안되는 경우 에러
+
+    // ------------------------------------------------------------ //
+    // ** 반복문 ** //
+    // 1. loop : 무한 반복. 루프 안에서 탈출 조건을 직접 써야함
+    let mut counter = 0;
+    loop {
+        counter += 1;
+        println!("Counter: {counter}");
+        if counter == 5 {
+            break; // 없으면 무한 반복
+        }
+    }
+
+    // 1-1. 중첩 루프
+    counter = 0;
+    'this_point: loop {
+        println!("Counter First Loop = {counter}");
+        let mut remaining = 5;
+
+        loop {
+            println!("remaining = {remaining}");
+            if remaining == 4 {
+                break; // 해당 지점의 가장 가까운 루프 탈출 (println!("remain.. 위)
+            }
+            if counter == 1 {
+                break 'this_point; // 포인트로 지정한 루프 탈출
+            }
+            remaining -= 1;
+        }
+        counter += 1;
+    }
+    // Counter First Loo = 0
+    // remaining = 5
+    // remaining = 4
+    // Counter First Loo = 1
+    // remaining = 5
+
+    // 2. while : 조건식이 true인 동안 반복
+    // 2-1. while문
+    let eol = 5;
+    let mut machine_age = 0;
+    while machine_age != eol {
+        println!("Machine is running"); // 3회 출력
+        machine_age += 1;
+        if machine_age == 3 {
+            println!("Machine is stopping"); // 1회 출력
+            break;
+        }
+    }
+
+    // 2-2. while문 + 배열
+    let numbers = [1, 2, 3, 4, 5];
+    let mut index = 0;
+    while index < 5 {
+        println!("number = {}", numbers[index]);
+        index += 1;
+        if index == 2 { break };
+    }
+    // number = 1
+    // number = 2
+
+    // 3. for 문
+    // 3-1. for 배열
+    // 아래와 같이 for문은 index를 자동으로 계산할수 있어서 가장 많이 쓰임
+    for element in numbers {
+        println!("for loop number = {}", element);
+    }
+    // for loop number = 1
+    // for loop number = 2
+    // for loop number = 3
+    // for loop number = 4
+    // for loop number = 5
+
+    // 3-2. for 범위 지정
+    // rev()는 범위 값을 역순으로 만들어줌
+    // 1..3은 1부터 2까지 (1,2) 출력
+    // 1..=4은 1부터 4까지 (1,2,3,4) 출력
+    for el in (1..3).rev() {
+        println!("for range loop = {}", el);
+    }
+    // for el loop = 2
+    // for el loop = 1
 
 }
 
