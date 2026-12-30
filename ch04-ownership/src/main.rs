@@ -50,11 +50,58 @@ fn main() {
     let s4 = gives_ownership(s3);
     // println!("s3: {}", s3); // Error: s3의 소유권은 함수를 거쳐 s4로 이동함. s3은 사용 불가
     println!("s4: {}", s4); // 정상 출력 데이터는 해제되지 않고 s4가 갖고 있음
-    
+
+    // ------------------------------------------------------------ //
+    // 참조와 대여
+    // 1. 불변 참조자
+    // 값의 소유권 대신 개체의 참조(데이터의 주소)를 함수에 넘김
+    let mut s5 = String::from("Hello");
+    let len = calculate_length(&s5); // s5의 소유권은 calculate_length 함수로 이동하지 않음
+    println!("length of s5 is {}", len); // 정상 출력
+
+    // change 함수는 컴파일 불가. some_string은 불변 참조이므로 변경 불가
+    // change(&s5); 
+
+    // 2. 가변 참조자 
+    // change_change 함수는 컴파일 가능. some_string은 가변 참조이므로 변경 가능
+    change_change(&mut s5); // s5의 가변 참조자를 생성
+    println!("s5: {}", s5); // "s5: Hello, world"
+
+    // (주의!) 어떤 값에 대한 가변 참조자가 있다면, 그 값에 대한 참조자는 더 이상 만들 수 없다는 제약이 있음
+    // Rust는 데이터 경합을 방지해 줌
+    // let r1 = &mut s5;
+    // let r2 = &mut s5; // Error: second mutable borrow occurs here
+    // println!("r1: {}, r2: {}", r1, r2); 
+
+    // 3. 어떤 값(s5)의 불변 참조가 있는 한 가변 참조자를 만들 수 없음
+    let r1 = &s5; // 문제없음
+    let r2 = &s5; // 문제없음
+    // let r3 = &mut s5; // Error: cannot borrow `s5` as mutable because it is also borrowed as immutable
+    println!("{} and {}", r1, r2); // Hello, world and Hello, world
+
+    // 컴파일러가 봤을때 r1,r2는 위 println 이후로 사용되지 않음
+    // 따라서 s5의 불변 참조자는 이후로 없다고 판단 "가변 참조자"를 만들 수 있게 됨
+    let r3 = &mut s5;
+    println!("r3: {}", r3); // Hello, world
+
+    // 4. 댕글링 참조(Dangling pointer)
+    // 댕글링 참조는 이미 해제된 메모리를 가리키는 포인터를 말함. Rust는 컴파일 단계에서 막아줌
+
+    // dangle 함수는 댕글링 참조를 반환하므로 컴파일 불가
+    // let reference = dangle();
+
+    // dangle_dangle 함수는 String을 소유권과 함께 반환 하므로 문제 없음
+    // reference은 String의 소유권을 가지고 있으므로 s가 mutable이 아니더라도 mut 설정이 가능
+    let mut reference = dangle_dangle();
+    reference.push_str(", world"); // String을 소유한 mut 변수이므로 변경 가능
+    println!("reference: {}", reference); // reference: hello, world
+
 
     // 다른 언어라면 여기서 t,s4등의 메모리를 해제 해줘야함 (e.g free(t); )
 } // 러스트에서는 변수가 범위(Scope)를 벗어나면 자동으로 drop이라는 함수를 호출 메모리를 해제함 즉 이 중괄호에서 힙 영역 모든 변수는 해제됨
 // s, s1, s2, s3는 아무것도 가지고 있지 않아서 해제 할게 없음
+
+
 
 fn takes_ownership(s: String) {
     println!("{}", s);
@@ -66,5 +113,28 @@ fn makes_copy(i: i32) {
 }
 
 fn gives_ownership(s: String) -> String {
+    s
+}
+
+// borrow: &String처럼 데이터의 주소를 넘겨주는 것. 데이터의 소유권은 변하지 않음
+fn calculate_length(s: &String) -> usize {
+    s.len()
+}
+
+// fn change(some_string: &String) {
+    // some_string.push_str(", world");
+//}
+
+fn change_change(some_string: &mut String) {
+    some_string.push_str(", world");
+}
+
+// fn dangle() -> &String { // Error: s는 스코프를 벗어나면 해제되므로 댕글링 참조가 됨
+//     let s = String::from("hello");
+//     &s
+// }
+
+fn dangle_dangle() -> String {
+    let s = String::from("hello");
     s
 }
