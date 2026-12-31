@@ -95,9 +95,53 @@ fn main() {
     let mut reference = dangle_dangle();
     reference.push_str(", world"); // String을 소유한 mut 변수이므로 변경 가능
     println!("reference: {}", reference); // reference: hello, world
+    
+    // ------------------------------------------------------------ //
+    // 슬라이스
+    // 슬라이스는 컬렉션을 통째로 참조하는것이 아닌 연속된 일련의 요소를 참조하게 함
+    // (중요!) 참조자의 일종으로써 "소유권"을 갖지 않음 !
+
+    // 슬라이스의 이해
+    // reference : 포인터는 인덱스 0, 길이 12, 용량 12 (String은 용량이 있음)
+    // hello : 포인터는 인덱스 0, 길이 5 (슬라이스는 포인터와 길이만 있음)
+    // comma : 포인터는 인덱스 5, 길이 1
+    // world : 포인터는 인덱스 7, 길이 5
+    // 0 1 2 3 4 5 6 7 8 9 10 11
+    // h e l l o ,   w o r l  d
+    let hello = &reference[0..5]; // hello는 reference의 소유권을 가지지 않음
+    let comma = &reference[5..6];
+    let world = &reference[7..12];
+    println!("{}{}{}", hello, comma, world); // hello,world
 
 
-    // 다른 언어라면 여기서 t,s4등의 메모리를 해제 해줘야함 (e.g free(t); )
+    // Bad Example
+    // 어떤 문장의 첫 단어를 출력하고 싶다고 가정
+    let word_index = first_word_bad(&reference); // hello, world의 첫번쨰 공백 위치 6을 반환
+    println!("word_index: {}", word_index); // word_index: 6
+    println!("{}", &reference[0..word_index]); // hello, 가 출력됨
+    // 나쁜 이유: word_index는 그냥 숫자라 reference와 연결이 없음
+    // 이 사이에 reference.clear()를 해도 컴파일은 되고, 실행 중에 프로그램이 죽음(panic)
+
+
+    // Good Example
+    // first_word_bad 함수를 first_word_good로 수정, 첫 단어를 반환하게
+
+    // 1. &str 타입을 빌려서 넣는 경우
+    // &str: 다른 곳에 있는 문자열을 빌려서 읽는 타입. 주소와 길이만 저장함
+    // 데이터의 소유자가 아니므로 push_str 등으로 변경 불가
+    // 데이터의 위치: String을 빌렸으면 힙, "Hello" 같은 리터럴이면 실행 파일 안
+    let new_reference: &str = "good bye"; 
+    let word = first_word_good(new_reference); // first_word_bad와 다르게 String Type이 아니어도 됨
+    // new_reference.clear(); // Error: &str은 소유자가 아니라서 clear() 메소드가 없음
+    println!("first_word_good: {}", word); // first_word_good: good
+
+    // 2. String을 빌려서 넣는 경우
+    let word = first_word_good(&reference);
+    // reference.clear(); // Error: word가 reference를 빌려 보는 중이고, 아래 println에서 word를 또 쓰기 때문
+    println!("first_word_good: {}", word); // first_word_good: hello,
+
+
+    // 다른 언어라면 여기서 t,s4,s5,reference등의 메모리를 해제 해줘야함 (e.g free(t); )
 } // 러스트에서는 변수가 범위(Scope)를 벗어나면 자동으로 drop이라는 함수를 호출 메모리를 해제함 즉 이 중괄호에서 힙 영역 모든 변수는 해제됨
 // s, s1, s2, s3는 아무것도 가지고 있지 않아서 해제 할게 없음
 
@@ -137,4 +181,28 @@ fn change_change(some_string: &mut String) {
 fn dangle_dangle() -> String {
     let s = String::from("hello");
     s
+}
+
+fn first_word_bad(s: &String) -> usize {
+    let bytes = s.as_bytes(); // as_bytes 메소드로 문자열을 바이트 배열로 변환
+
+    for (i, &item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return i;
+        }
+    }
+
+    s.len()
+}
+
+fn first_word_good(s: &str) -> &str {
+    let bytes = s.as_bytes(); // as_bytes 메소드로 문자열을 바이트 배열로 변환
+
+    for (i, &item) in bytes.iter().enumerate() {
+        if item == b' ' { // 공백 문자를 만나면
+            return &s[0..i]; // 공백 문자 이전의 문자열을 반환
+        }
+    }
+
+    &s[..] // 공백 문자가 없으면 전체 문자열을 반환
 }
